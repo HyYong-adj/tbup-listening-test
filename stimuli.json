@@ -1,0 +1,495 @@
+{
+ "title": "음악 생성 청취 평가",
+ "dur": 12.0,
+ "submit_url": "none",
+ "experiments": [
+  {
+   "id": "exp1",
+   "title": "실험 1. 연주 품질 평가",
+   "intro": "평가 대상 악기의 연주만 단독으로 들려드립니다. 각 음원의 연주 품질을 평가해 주세요.",
+   "layout": "mono",
+   "questions": [
+    {
+     "id": "quality",
+     "label": "전반적 연주 품질 (Overall quality)",
+     "desc": "평가 대상 악기 연주의 자연스러움과 음질, 음악적 완성도를 종합적으로 평가합니다. 부자연스러운 음, 잡음, 끊김, 반복 또는 급격한 변화의 유무를 함께 고려해 주세요.",
+     "scale": [
+      "매우 나쁨",
+      "나쁨",
+      "보통",
+      "좋음",
+      "매우 좋음"
+     ]
+    },
+    {
+     "id": "consistency",
+     "label": "시간적 일관성 (Temporal consistency)",
+     "desc": "평가 대상 악기의 음질과 연주 특성 및 음악적 흐름이 음원 전체에 걸쳐 자연스럽고 안정적으로 유지되는 정도를 평가합니다.",
+     "scale": [
+      "매우 불안정",
+      "불안정",
+      "보통",
+      "안정적",
+      "매우 안정적"
+     ]
+    }
+   ],
+   "switch_at": null,
+   "audio_ext": "mp3",
+   "sets": [
+    {
+     "set_id": "exp1_guitar_Track02092_S03_80",
+     "inst": "guitar",
+     "inst_ko": "기타",
+     "practice": true,
+     "stimuli": [
+      "9c6c55777fa4",
+      "fa743fe771c9",
+      "350f4cbc6234",
+      "14507e844645",
+      "ac494a4c6452",
+      "ddab52f6a52e"
+     ]
+    },
+    {
+     "set_id": "exp1_piano_Track01978_S00_160",
+     "inst": "piano",
+     "inst_ko": "피아노",
+     "practice": false,
+     "stimuli": [
+      "09c3504965b0",
+      "58b753ed9019",
+      "f0644925282f",
+      "67d6f79a52e8",
+      "0cfebd0e2fb7",
+      "5c410a010902"
+     ]
+    },
+    {
+     "set_id": "exp1_bass_Track02094_S04_140",
+     "inst": "bass",
+     "inst_ko": "베이스",
+     "practice": false,
+     "stimuli": [
+      "c1430ab5c41c",
+      "cd409f432ec5",
+      "e0e160029272",
+      "b0e9b5a48c41",
+      "a356a06003d2",
+      "062e564f8f97"
+     ]
+    },
+    {
+     "set_id": "exp1_percussive_Track02019_S00_140",
+     "inst": "percussive",
+     "inst_ko": "드럼",
+     "practice": false,
+     "stimuli": [
+      "7b6d3d8f26b8",
+      "8a00622c2599",
+      "7f93a7957341",
+      "e4e5aa980f3b",
+      "9736de68b8a8",
+      "25b6ae8d1542"
+     ]
+    },
+    {
+     "set_id": "exp1_guitar_Track01937_S04_120",
+     "inst": "guitar",
+     "inst_ko": "기타",
+     "practice": false,
+     "stimuli": [
+      "a810b62c36ed",
+      "6e6e55a06542",
+      "320c4096e6de",
+      "75a99b1f19fe",
+      "37830d0e4aeb",
+      "aa6944eb54e6"
+     ]
+    },
+    {
+     "set_id": "exp1_piano_Track01902_S05_180",
+     "inst": "piano",
+     "inst_ko": "피아노",
+     "practice": false,
+     "stimuli": [
+      "08f82b274bf3",
+      "4aba67900c34",
+      "f28a18f196e1",
+      "64ab0959b25e",
+      "36819cb7a03a",
+      "047990d196a6"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "exp2",
+   "title": "실험 2. 반주 적합성 평가",
+   "intro": "왼쪽 채널에는 나머지 악기로 구성된 반주가, 오른쪽 채널에는 평가 대상 악기의 연주가 나옵니다. 두 채널의 연주가 서로 어울리는지 평가해 주세요.",
+   "layout": "stereo_lr",
+   "questions": [
+    {
+     "id": "adherence",
+     "label": "전반적 반주 어울림 (Overall adherence)",
+     "desc": "생성된 단일 악기 연주(오른쪽)가 나머지 악기들(왼쪽)과 리듬, 화성 및 음악적 흐름의 측면에서 얼마나 자연스럽고 조화롭게 어울리는지 평가합니다.",
+     "scale": [
+      "전혀 어울리지 않음",
+      "어울리지 않음",
+      "보통",
+      "어울림",
+      "매우 잘 어울림"
+     ]
+    },
+    {
+     "id": "consistency",
+     "label": "시간적 일관성 (Temporal consistency)",
+     "desc": "평가 대상 악기의 음질과 연주 특성 및 음악적 흐름이 음원 전체에 걸쳐 자연스럽고 안정적으로 유지되는 정도를 평가합니다.",
+     "scale": [
+      "매우 불안정",
+      "불안정",
+      "보통",
+      "안정적",
+      "매우 안정적"
+     ]
+    }
+   ],
+   "switch_at": null,
+   "audio_ext": "mp3",
+   "sets": [
+    {
+     "set_id": "exp2_bass_Track01691_S02_140",
+     "inst": "bass",
+     "inst_ko": "베이스",
+     "practice": true,
+     "stimuli": [
+      "2a741536640d",
+      "830e8266ff9f",
+      "a381097ae586",
+      "ec48c78969eb",
+      "392cfb846d67",
+      "ab605d3fc5f8"
+     ]
+    },
+    {
+     "set_id": "exp2_percussive_Track01249_S05_100",
+     "inst": "percussive",
+     "inst_ko": "드럼",
+     "practice": false,
+     "stimuli": [
+      "bade1c7e87c5",
+      "0d23894fedfc",
+      "19a8a8d5d4d8",
+      "1b6246394483",
+      "7b4f5c9c0fe3",
+      "24d61c1f334e"
+     ]
+    },
+    {
+     "set_id": "exp2_guitar_Track01951_S02_180",
+     "inst": "guitar",
+     "inst_ko": "기타",
+     "practice": false,
+     "stimuli": [
+      "e4f2ec51bb04",
+      "40f83397668a",
+      "cbedb2bceaaf",
+      "7c1652e515f9",
+      "2a81b2fb6d26",
+      "a09d950c9f15"
+     ]
+    },
+    {
+     "set_id": "exp2_piano_Track01075_S01_180",
+     "inst": "piano",
+     "inst_ko": "피아노",
+     "practice": false,
+     "stimuli": [
+      "d960712993cb",
+      "b8a7c2a32075",
+      "f760e956bba0",
+      "209dffcd4022",
+      "aa6be76ce78b",
+      "8542b8001b1c"
+     ]
+    },
+    {
+     "set_id": "exp2_bass_Track01016_S01_160",
+     "inst": "bass",
+     "inst_ko": "베이스",
+     "practice": false,
+     "stimuli": [
+      "90a9fceaed82",
+      "6c3d70514613",
+      "bc0d1b25f0f6",
+      "38a7a8eae1ee",
+      "9749e8b4ec60",
+      "1bfe36f61f59"
+     ]
+    },
+    {
+     "set_id": "exp2_percussive_Track01955_S06_120",
+     "inst": "percussive",
+     "inst_ko": "드럼",
+     "practice": false,
+     "stimuli": [
+      "917116c902ff",
+      "dbf3d2eb3ad4",
+      "6f3a9a92d8fa",
+      "99909f9be7ae",
+      "ca814c6f8783",
+      "34c59148edbf"
+     ]
+    },
+    {
+     "set_id": "exp2_guitar_Track00403_S03_80",
+     "inst": "guitar",
+     "inst_ko": "기타",
+     "practice": false,
+     "stimuli": [
+      "dc7d7593a20c",
+      "dd79c22cdd71",
+      "211f372bd73d",
+      "76beab5ba1eb",
+      "a6f8d09a2b29",
+      "e7b6026fa5cd"
+     ]
+    },
+    {
+     "set_id": "exp2_piano_Track02001_S00_180",
+     "inst": "piano",
+     "inst_ko": "피아노",
+     "practice": false,
+     "stimuli": [
+      "49dac7dbdea4",
+      "ddab1012ff0b",
+      "20eab64d75ae",
+      "83625af73bbc",
+      "25dcc27433c6",
+      "fc3f4ab3060f"
+     ]
+    },
+    {
+     "set_id": "exp2_bass_Track01989_S01_240",
+     "inst": "bass",
+     "inst_ko": "베이스",
+     "practice": false,
+     "stimuli": [
+      "ff8fa1b629fd",
+      "5a23ae34ca78",
+      "58230c8e9724",
+      "7dceb5c65d52",
+      "dbaa6ff4cb7f",
+      "2a6a6bff6b3f"
+     ]
+    },
+    {
+     "set_id": "exp2_percussive_Track01263_S09_20",
+     "inst": "percussive",
+     "inst_ko": "드럼",
+     "practice": false,
+     "stimuli": [
+      "2abd8a22252a",
+      "4f09b9f0a9dc",
+      "9ebf20be8994",
+      "0e92857ea135",
+      "c40b4d562d0f",
+      "fe5a8da92dd9"
+     ]
+    },
+    {
+     "set_id": "exp2_guitar_Track01980_S05_220",
+     "inst": "guitar",
+     "inst_ko": "기타",
+     "practice": false,
+     "stimuli": [
+      "4adec518c6ef",
+      "8ea717501893",
+      "d2065ba91044",
+      "d429408dfdf9",
+      "b15f6e42645b",
+      "d3bc964a37e9"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "exp3",
+   "title": "실험 3. 급격한 스타일 변화에 대한 적응성 평가",
+   "intro": "왼쪽 채널의 반주가 음원 중간(6초)에 전혀 다른 곡으로 바뀝니다. 오른쪽 채널의 평가 대상 악기가 바뀐 반주에 빠르고 알맞게 적응하는지 들어 주세요.",
+   "layout": "stereo_lr",
+   "questions": [
+    {
+     "id": "fit",
+     "label": "반주와의 음악적 적합성 (Fit to the accompaniment mix)",
+     "desc": "평가 대상 악기가 나머지 악기와 리듬, 화성, 템포, 타이밍 및 전반적인 음악적 흐름의 측면에서 자연스럽게 어울리는 정도를 평가합니다. 반주가 바뀐 뒤의 적응도 함께 고려해 주세요.",
+     "scale": [
+      "전혀 어울리지 않음",
+      "어울리지 않음",
+      "보통",
+      "어울림",
+      "매우 잘 어울림"
+     ]
+    }
+   ],
+   "switch_at": 6.0,
+   "audio_ext": "mp3",
+   "sets": [
+    {
+     "set_id": "exp3_guitar_Track01948_S11__to__Track00752_S03",
+     "inst": "guitar",
+     "inst_ko": "기타",
+     "practice": true,
+     "stimuli": [
+      "7bb193bf9604",
+      "957eaf8a06c3",
+      "21a6e62cc2b1",
+      "1150a0bb0959",
+      "103637091e11",
+      "c16308a1d225"
+     ]
+    },
+    {
+     "set_id": "exp3_piano_Track01904_S01__to__Track00235_S02",
+     "inst": "piano",
+     "inst_ko": "피아노",
+     "practice": false,
+     "stimuli": [
+      "66219ee81935",
+      "59797085044e",
+      "2beda8f926c3",
+      "7d5fcfaca827",
+      "466ab9d304ee",
+      "6310a55f4586"
+     ]
+    },
+    {
+     "set_id": "exp3_bass_Track01925_S00__to__Track01928_S05",
+     "inst": "bass",
+     "inst_ko": "베이스",
+     "practice": false,
+     "stimuli": [
+      "64c4be90a65c",
+      "17d247f6a376",
+      "49e1505002e2",
+      "83fbb3f93823",
+      "973bfa4503ce",
+      "1ede0ea18d3c"
+     ]
+    },
+    {
+     "set_id": "exp3_percussive_Track01222_S08__to__Track02083_S00",
+     "inst": "percussive",
+     "inst_ko": "드럼",
+     "practice": false,
+     "stimuli": [
+      "80eea1323053",
+      "0317f1b08b47",
+      "20edc7cb0235",
+      "c51af01f9395",
+      "d19bde1592c6",
+      "a1c4146480c9"
+     ]
+    },
+    {
+     "set_id": "exp3_guitar_Track02087_S02__to__Track01957_S00",
+     "inst": "guitar",
+     "inst_ko": "기타",
+     "practice": false,
+     "stimuli": [
+      "558c1301685a",
+      "38e63eaa77fc",
+      "f5f3f3aec020",
+      "6c7433a871c9",
+      "005827285fbe",
+      "85c9e7cc9fd6"
+     ]
+    },
+    {
+     "set_id": "exp3_piano_Track01899_S01__to__Track00604_S02",
+     "inst": "piano",
+     "inst_ko": "피아노",
+     "practice": false,
+     "stimuli": [
+      "93c23094e7ea",
+      "1a802c870721",
+      "f4c6e291e341",
+      "4cd5268567a0",
+      "1a2d84d914e4",
+      "58852d6e995c"
+     ]
+    },
+    {
+     "set_id": "exp3_bass_Track01893_S01__to__Track02067_S04",
+     "inst": "bass",
+     "inst_ko": "베이스",
+     "practice": false,
+     "stimuli": [
+      "9cbaf2cc3706",
+      "7b16a2db002d",
+      "05fa3ff5805e",
+      "deb171872cfb",
+      "ac7ef8127d94",
+      "9f4c1c382f9c"
+     ]
+    },
+    {
+     "set_id": "exp3_percussive_Track01645_S09__to__Track02032_S07",
+     "inst": "percussive",
+     "inst_ko": "드럼",
+     "practice": false,
+     "stimuli": [
+      "e8e320eab38c",
+      "fa40f3969bf7",
+      "60e4da57910a",
+      "38d301f78def",
+      "3c81dc71f485",
+      "cbaeb6c3d331"
+     ]
+    },
+    {
+     "set_id": "exp3_guitar_Track01961_S04__to__Track02096_S03",
+     "inst": "guitar",
+     "inst_ko": "기타",
+     "practice": false,
+     "stimuli": [
+      "b276a556f78c",
+      "70dbf3862ce3",
+      "b61fde48e8e0",
+      "dd62b9145d13",
+      "e017c8933cd9",
+      "0ff43a56c3fe"
+     ]
+    },
+    {
+     "set_id": "exp3_piano_Track00003_S00__to__Track02050_S05",
+     "inst": "piano",
+     "inst_ko": "피아노",
+     "practice": false,
+     "stimuli": [
+      "bd3eeafe8a1a",
+      "0625591ed582",
+      "d4ecee610444",
+      "060b506bf5dd",
+      "2c6008e773ca",
+      "9a9a4c2fa925"
+     ]
+    },
+    {
+     "set_id": "exp3_bass_Track02002_S02__to__Track02018_S01",
+     "inst": "bass",
+     "inst_ko": "베이스",
+     "practice": false,
+     "stimuli": [
+      "b2be1eb08e41",
+      "69cc7f657ee8",
+      "c9f1b2d639d4",
+      "b7341b8da447",
+      "28a7f8c66ddf",
+      "4166b1ebc3e6"
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>음악 청취 평가</title>
+<style>
+:root { --bg:#f8f7f3; --fg:#1c1c1a; --muted:#6a6963; --card:#ffffff; --line:#e2dfd6; --accent:#2c5a86; --accent-fg:#ffffff;
+  --soft:#eef3f8; --ok:#2e7d4f; --warn:#a4561a; --track:#e6e3da; --sel:#2c5a86; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#151619; --fg:#ebeae5; --muted:#a2a19b; --card:#1e1f23;
+  --line:#33343a; --accent:#86b2dd; --accent-fg:#10151b; --soft:#1f2a36; --ok:#7cc99a; --warn:#e0a26b; --track:#2c2d33; --sel:#86b2dd; } }
+:root[data-theme="dark"] { --bg:#151619; --fg:#ebeae5; --muted:#a2a19b; --card:#1e1f23; --line:#33343a; --accent:#86b2dd;
+  --accent-fg:#10151b; --soft:#1f2a36; --ok:#7cc99a; --warn:#e0a26b; --track:#2c2d33; --sel:#86b2dd; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.6 -apple-system,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif; }
+main { max-width:860px; margin:0 auto; padding:20px 16px 80px; }
+h1 { font-size:22px; margin:8px 0 4px; } h2 { font-size:18px; margin:0 0 8px; } h3 { font-size:15px; margin:16px 0 6px; }
+p { margin:8px 0; } .muted { color:var(--muted); font-size:13px; }
+.card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; margin:14px 0; }
+.btn { font:inherit; border:1px solid var(--accent); background:var(--accent); color:var(--accent-fg); border-radius:8px; padding:8px 18px; cursor:pointer; }
+.btn.ghost { background:transparent; color:var(--accent); }
+.btn:disabled { opacity:.4; cursor:not-allowed; }
+.row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+.spacer { flex:1; }
+label.f { display:block; margin:10px 0 4px; font-weight:600; font-size:14px; }
+input[type=text], select, textarea { font:inherit; width:100%; padding:8px 10px; border:1px solid var(--line); border-radius:8px; background:var(--bg); color:var(--fg); }
+textarea { min-height:64px; }
+.progress { height:6px; background:var(--track); border-radius:3px; overflow:hidden; margin:6px 0 2px; }
+.progress > div { height:100%; background:var(--accent); }
+.topbar { position:sticky; top:0; z-index:5; background:var(--bg); padding:8px 0 6px; border-bottom:1px solid var(--line); }
+.banner { background:var(--soft); border-radius:8px; padding:8px 12px; font-size:14px; }
+.q { border-left:3px solid var(--accent); padding:4px 0 4px 12px; margin:10px 0; }
+.q b { display:block; } .q span { color:var(--muted); font-size:14px; }
+/* stimulus */
+.stim { border:1px solid var(--line); border-radius:12px; padding:12px 14px; margin:12px 0; background:var(--card); }
+.stim.done { border-color:color-mix(in srgb, var(--ok) 45%, var(--line)); }
+.stim h3 { margin:0; font-size:15px; }
+.player { display:flex; align-items:center; gap:12px; margin:8px 0 4px; }
+.play { width:40px; height:40px; border-radius:50%; border:none; background:var(--accent); color:var(--accent-fg); cursor:pointer; flex:none; font-size:15px; }
+.bar { position:relative; flex:1; height:28px; cursor:pointer; }
+.bar .tr { position:absolute; left:0; right:0; top:12px; height:4px; background:var(--track); border-radius:2px; }
+.bar .cov { position:absolute; top:12px; height:4px; background:color-mix(in srgb, var(--accent) 35%, var(--track)); }
+.bar .pos { position:absolute; top:12px; height:4px; background:var(--accent); border-radius:2px; left:0; }
+.bar .sw { position:absolute; top:4px; height:20px; width:2px; background:var(--warn); }
+.bar .swl { position:absolute; top:-12px; font-size:11px; color:var(--warn); transform:translateX(-50%); white-space:nowrap; }
+.time { font-size:12px; color:var(--muted); font-variant-numeric:tabular-nums; width:76px; text-align:right; flex:none; }
+.status { font-size:12px; color:var(--muted); }
+.status.ok { color:var(--ok); }
+.likert { margin:10px 0 2px; }
+.likert .ql { font-size:14px; font-weight:600; margin-bottom:4px; }
+.scale { display:grid; grid-template-columns:repeat(5,1fr); gap:6px; }
+.scale button { font:inherit; font-size:13px; border:1px solid var(--line); background:var(--bg); color:var(--fg); border-radius:8px; padding:6px 2px; cursor:pointer; line-height:1.25; }
+.scale button b { display:block; font-size:16px; }
+.scale button[aria-pressed="true"] { background:var(--sel); border-color:var(--sel); color:var(--accent-fg); }
+.scale button:disabled { opacity:.4; cursor:not-allowed; }
+.lr { display:flex; gap:8px; font-size:13px; margin-top:2px; }
+.lr span { padding:2px 8px; border-radius:6px; background:var(--soft); }
+.err { color:var(--warn); font-size:14px; }
+@media (max-width:560px) { .scale button { font-size:11px; padding:6px 0; } .time { width:64px; } }
+</style>
+</head>
+<body>
+<main id="app"><p class="muted">불러오는 중…</p></main>
+<script>
+"use strict";
+const Q = new URLSearchParams(location.search);
+const NEED_COVER = Q.get("skipListen") === "1" ? 0 : 0.9;   // fraction of the clip that must be heard before rating
+const ONLY = Q.get("exp") ? Q.get("exp").split(",").map(x => "exp" + x.replace(/^exp/, "")) : null;
+const $ = (h) => { const t = document.createElement("template"); t.innerHTML = h.trim(); return t.content.firstChild; };
+const esc = (s) => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const app = document.getElementById("app");
+let M, S, KEY;   // manifest, state, localStorage key
+
+function rng(seedStr) {   // mulberry32 seeded from a string hash
+  let h = 1779033703 ^ seedStr.length;
+  for (let i = 0; i < seedStr.length; i++) { h = Math.imul(h ^ seedStr.charCodeAt(i), 3432918353); h = h << 13 | h >>> 19; }
+  let a = h >>> 0;
+  return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+}
+function shuffle(arr, r) { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+const save = () => { S.updated = new Date().toISOString(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+const fmt = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
+
+// ---- plan: experiments in order 1→2→3; practice set first, then test sets shuffled per participant
+function makePlan(pid) {
+  const r = rng(pid + "|" + M.title);
+  const steps = [];
+  for (const e of M.experiments) {
+    if (ONLY && !ONLY.includes(e.id)) continue;
+    steps.push({ kind: "intro", exp: e.id });
+    const prac = e.sets.filter(s => s.practice), test = shuffle(e.sets.filter(s => !s.practice), r);
+    for (const s of [...prac, ...test]) steps.push({ kind: "set", exp: e.id, set: s.set_id, order: shuffle(s.stimuli, r) });
+  }
+  steps.push({ kind: "end" });
+  return steps;
+}
+const expOf = (id) => M.experiments.find(e => e.id === id);
+const setOf = (e, id) => e.sets.find(s => s.set_id === id);
+
+// ---- one shared audio element: starting a clip stops the others
+const audio = new Audio(); audio.preload = "auto";
+let cur = null;   // {sid, ui, rec}
+audio.addEventListener("timeupdate", () => { if (cur) tick(); });
+audio.addEventListener("ended", () => { if (cur) { tick(); cur.ui.play.textContent = "▶"; cur.rec.ended++; save(); } });
+let lastT = 0;
+function tick() {
+  const { ui, rec } = cur, d = audio.duration || M.dur, t = audio.currentTime;
+  if (!audio.paused && t > lastT && t - lastT < 1.0) {   // count only continuous playback towards coverage
+    for (let b = Math.floor(lastT * 4); b < Math.ceil(t * 4); b++) rec.cov[b] = 1;
+    rec.listen_s += t - lastT;
+  }
+  lastT = t;
+  ui.pos.style.width = (100 * t / d) + "%";
+  ui.time.textContent = `${fmt(t)} / ${fmt(d)}`;
+  paintCov(ui, rec, d);
+}
+function paintCov(ui, rec, d) {
+  const nb = Math.ceil(d * 4), got = rec.cov.slice(0, nb).filter(Boolean).length, frac = got / nb;
+  rec.cover = frac;
+  ui.cov.innerHTML = "";
+  ui.status.textContent = frac >= NEED_COVER ? "청취 완료 · 평가할 수 있습니다" : `청취 ${Math.round(frac * 100)}% · 끝까지 들으면 평가할 수 있습니다`;
+  ui.status.className = "status" + (frac >= NEED_COVER ? " ok" : "");
+  ui.host.classList.toggle("done", frac >= NEED_COVER);
+  ui.host.querySelectorAll(".scale button").forEach(b => b.disabled = frac < NEED_COVER);
+  // coverage strip (merge runs of heard bins)
+  let i = 0;
+  while (i < nb) {
+    if (!rec.cov[i]) { i++; continue; }
+    let j = i; while (j < nb && rec.cov[j]) j++;
+    ui.cov.appendChild($(`<div class="cov" style="left:${100 * i / nb}%;width:${100 * (j - i) / nb}%"></div>`));
+    i = j;
+  }
+}
+function playToggle(sid, ui, rec, url) {
+  if (cur && cur.sid === sid && !audio.paused) { audio.pause(); ui.play.textContent = "▶"; return; }
+  if (!cur || cur.sid !== sid) {
+    if (cur) { cur.ui.play.textContent = "▶"; }
+    audio.src = url; lastT = 0; cur = { sid, ui, rec };
+  } else if (audio.ended) { audio.currentTime = 0; lastT = 0; }
+  rec.plays++; if (!rec.first_play) rec.first_play = Date.now();
+  audio.play().then(() => { ui.play.textContent = "❚❚"; }).catch(err => { ui.status.textContent = "재생 오류: " + err.message; });
+  save();
+}
+function stopAudio() { audio.pause(); if (cur) cur.ui.play.textContent = "▶"; cur = null; }
+
+// ---- screens
+function render() {
+  stopAudio(); window.scrollTo(0, 0);
+  if (!S || !S.pid) return renderStart();
+  const st = S.plan[S.step];
+  if (st.kind === "intro") return renderIntro(st);
+  if (st.kind === "set") return renderSet(st);
+  return renderEnd();
+}
+
+function renderStart() {
+  const nSets = M.experiments.filter(e => !ONLY || ONLY.includes(e.id)).map(e => `${e.title.replace(/\..*/, "")} ${e.sets.filter(s => !s.practice).length}세트`).join(" · ");
+  app.innerHTML = "";
+  app.appendChild($(`<div>
+  <h1>${esc(M.title)}</h1>
+  <p class="muted">${esc(nSets)} · 각 세트는 ${M.dur}초 음원 여러 개로 구성됩니다.</p>
+  <div class="card">
+    <h2>시작하기 전에</h2>
+    <p>조용한 곳에서 <b>헤드폰(또는 이어폰)</b>을 착용해 주세요. 실험 2·3은 왼쪽과 오른쪽 귀에 서로 다른 소리가 나오므로 스피커로는 평가할 수 없습니다.</p>
+    <p>각 음원은 끝까지 들어야 평가할 수 있고, 여러 번 다시 들어도 됩니다. 음원의 순서와 이름은 무작위이며 어떤 시스템인지 알려드리지 않습니다.</p>
+    <h3>좌우 확인</h3>
+    <div class="row"><button class="btn ghost" id="tl">왼쪽 소리 재생</button><button class="btn ghost" id="tr">오른쪽 소리 재생</button>
+      <span class="muted">각 버튼의 소리가 해당 쪽 귀에서만 들리는지 확인해 주세요.</span></div>
+    <h3>음량 맞추기</h3>
+    <p class="muted">아래 예시를 들으며 편안한 음량으로 맞춘 뒤, 평가가 끝날 때까지 음량을 바꾸지 말아 주세요.</p>
+    <div id="cal"></div>
+  </div>
+  <div class="card">
+    <h2>참가자 정보</h2>
+    <label class="f" for="pid">참가자 ID (이름 또는 별칭)</label><input type="text" id="pid" autocomplete="off">
+    <label class="f" for="exp">음악 경력</label>
+    <select id="exp"><option value="">선택</option><option>없음</option><option>취미 1–5년</option><option>취미 5년 이상</option><option>전공·전문가</option></select>
+    <label class="f" for="inst">주로 연주하는 악기 (없으면 비워 두세요)</label><input type="text" id="inst">
+    <label class="f" for="hp">사용하는 헤드폰·이어폰 기종</label><input type="text" id="hp">
+    <label class="row" style="margin-top:14px;font-size:14px"><input type="checkbox" id="agree">
+      <span>응답(점수, 청취 기록, 위 정보)이 연구 목적으로만 익명 처리되어 사용되는 것에 동의합니다.</span></label>
+    <p class="err" id="err"></p>
+    <div class="row"><span class="spacer"></span><button class="btn" id="go">시작</button></div>
+  </div></div>`));
+  const ctx = { ac: null };
+  const tone = (pan) => {
+    ctx.ac = ctx.ac || new (window.AudioContext || window.webkitAudioContext)();
+    const o = ctx.ac.createOscillator(), g = ctx.ac.createGain(), p = ctx.ac.createStereoPanner();
+    o.frequency.value = 440; p.pan.value = pan; g.gain.setValueAtTime(0, ctx.ac.currentTime);
+    g.gain.linearRampToValueAtTime(0.15, ctx.ac.currentTime + 0.05); g.gain.linearRampToValueAtTime(0, ctx.ac.currentTime + 0.8);
+    o.connect(g).connect(p).connect(ctx.ac.destination); o.start(); o.stop(ctx.ac.currentTime + 0.85);
+  };
+  document.getElementById("tl").onclick = () => tone(-1);
+  document.getElementById("tr").onclick = () => tone(1);
+  // calibration clip: first stimulus of the first practice set (not rated)
+  const e0 = M.experiments[0], s0 = e0.sets.find(s => s.practice) || e0.sets[0];
+  const calRec = { cov: [], plays: 0, listen_s: 0, ended: 0 };
+  document.getElementById("cal").appendChild(playerUI("cal", `audio/${s0.stimuli[0]}.${e0.audio_ext}`, calRec, null, true));
+  document.getElementById("go").onclick = () => {
+    const pid = document.getElementById("pid").value.trim();
+    if (!pid) { document.getElementById("err").textContent = "참가자 ID를 입력해 주세요."; return; }
+    if (!document.getElementById("agree").checked) { document.getElementById("err").textContent = "연구 참여 동의에 체크해 주세요."; return; }
+    const prev = loadState(pid);
+    if (prev && !prev.finished && confirm("이전에 진행하던 기록이 있습니다. 이어서 하시겠습니까?\n(취소를 누르면 처음부터 시작합니다)")) { S = prev; save(); return render(); }
+    S = { pid, title: M.title, info: { music: document.getElementById("exp").value, instrument: document.getElementById("inst").value,
+      headphones: document.getElementById("hp").value, ua: navigator.userAgent, only: ONLY },
+      sub_id: Math.random().toString(36).slice(2, 10), started: new Date().toISOString(), plan: makePlan(pid), step: 0, sets: {}, feedback: {} };
+    KEY = "subjeval|" + M.title + "|" + pid; save(); render();
+  };
+}
+function loadState(pid) { KEY = "subjeval|" + M.title + "|" + pid; try { return JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { return null; } }
+
+function header(e, label) {
+  const total = S.plan.length - 1, done = S.step;
+  return `<div class="topbar"><div class="row"><b>${esc(e.title)}</b><span class="spacer"></span><span class="muted">${esc(label)}</span></div>
+    <div class="progress"><div style="width:${100 * done / total}%"></div></div></div>`;
+}
+function questionsHTML(e) { return e.questions.map(q => `<div class="q"><b>${esc(q.label)}</b><span>${esc(q.desc)}</span></div>`).join(""); }
+
+function renderIntro(st) {
+  const e = expOf(st.exp), n = e.sets.filter(s => !s.practice).length, k = e.sets[0].stimuli.length;
+  app.innerHTML = "";
+  app.appendChild($(`<div>${header(e, "안내")}
+    <div class="card"><h2>${esc(e.title)}</h2><p>${esc(e.intro)}</p>
+    ${e.layout === "stereo_lr" ? `<div class="lr"><span>왼쪽 귀: 반주 (나머지 악기)</span><span>오른쪽 귀: 평가 대상 악기</span></div>` : ""}
+    ${e.switch_at ? `<p class="banner">음원 ${e.switch_at}초 지점에서 반주가 다른 곡으로 바뀝니다. 재생 막대의 주황색 선이 전환 지점입니다.</p>` : ""}
+    <h3>평가 항목 (각 음원마다, 1–5점)</h3>${questionsHTML(e)}
+    <p class="muted">세트마다 평가 대상 악기를 알려드립니다. 한 세트에는 같은 구간을 서로 다른 방식으로 만든 ${k}개 음원이 있으니, 세트 안에서 서로 비교하며 점수를 매겨 주세요.
+    ${e.sets.some(s => s.practice) ? "첫 세트는 연습이며 결과에 반영되지 않습니다. " : ""}본 평가는 ${n}세트입니다.</p>
+    <div class="row"><span class="spacer"></span><button class="btn" id="next">시작</button></div></div></div>`));
+  document.getElementById("next").onclick = () => { S.step++; save(); render(); };
+}
+
+function playerUI(sid, url, rec, switchAt, small, host) {   // host: element whose rating buttons are gated by coverage
+  const root = $(`<div><div class="player"><button class="play" aria-label="재생">▶</button>
+    <div class="bar"><div class="tr"></div><div class="covs"></div><div class="pos"></div>${switchAt ? `<div class="sw" style="left:${100 * switchAt / M.dur}%"></div><div class="swl" style="left:${100 * switchAt / M.dur}%">반주 전환</div>` : ""}</div>
+    <span class="time">0:00 / ${fmt(M.dur)}</span></div><div class="status"></div></div>`);
+  const ui = { host: host || root, play: root.querySelector(".play"), pos: root.querySelector(".pos"), cov: root.querySelector(".covs"),
+    time: root.querySelector(".time"), status: root.querySelector(".status") };
+  ui.play.onclick = () => playToggle(sid, ui, rec, url);
+  root.querySelector(".bar").onclick = (ev) => {
+    const r = ev.currentTarget.getBoundingClientRect(), t = Math.max(0, Math.min(1, (ev.clientX - r.left) / r.width)) * (audio.duration || M.dur);
+    if (!cur || cur.sid !== sid) { playToggle(sid, ui, rec, url); audio.addEventListener("loadedmetadata", () => { audio.currentTime = t; lastT = t; }, { once: true }); }
+    else { audio.currentTime = t; lastT = t; rec.seeks = (rec.seeks || 0) + 1; }
+  };
+  if (small) { ui.status.style.display = "none"; }
+  queueMicrotask(() => paintCov(ui, rec, M.dur));
+  return root;
+}
+
+function renderSet(st) {
+  const e = expOf(st.exp), s = setOf(e, st.set);
+  const test = e.sets.filter(x => !x.practice), idx = test.findIndex(x => x.set_id === s.set_id);
+  const label = s.practice ? "연습 세트" : `세트 ${idx + 1} / ${test.length}`;
+  const R = S.sets[s.set_id] = S.sets[s.set_id] || { exp: e.id, practice: s.practice, order: st.order, t_start: Date.now(), stim: {}, comment: "" };
+  app.innerHTML = "";
+  const page = $(`<div>${header(e, label)}
+    ${s.practice ? `<p class="banner">연습 세트입니다. 평가 방식을 익히기 위한 것이며 결과에 반영되지 않습니다.</p>` : ""}
+    <div class="row" style="margin-top:10px"><span>평가 대상 악기: <b>${esc(s.inst_ko)}</b></span><span class="spacer"></span>
+      <button class="btn ghost" id="help" style="padding:4px 12px;font-size:13px">평가 항목 보기</button></div>
+    <div class="card" id="helpbox" hidden>${questionsHTML(e)}</div>
+    <div id="list"></div>
+    <label class="f" for="cm">이 세트에 대한 의견 (선택)</label><textarea id="cm"></textarea>
+    <p class="err" id="err"></p>
+    <div class="row"><button class="btn ghost" id="prev">이전</button><span class="spacer"></span><button class="btn" id="next">다음</button></div></div>`);
+  app.appendChild(page);
+  page.querySelector("#help").onclick = () => { const b = page.querySelector("#helpbox"); b.hidden = !b.hidden; };
+  const list = page.querySelector("#list");
+  st.order.forEach((sid, i) => {
+    const rec = R.stim[sid] = R.stim[sid] || { pos: i, cov: [], plays: 0, listen_s: 0, ended: 0, ratings: {} };
+    const card = $(`<div class="stim"><div class="row"><h3>음원 ${i + 1}</h3><span class="spacer"></span>
+      ${e.layout === "stereo_lr" ? `<span class="muted">L 반주 · R ${esc(s.inst_ko)}</span>` : ""}</div></div>`);
+    for (const q of e.questions) {
+      const lk = $(`<div class="likert"><div class="ql">${esc(q.label)}</div><div class="scale"></div></div>`);
+      q.scale.forEach((lab, v) => {
+        const b = $(`<button type="button" aria-pressed="${rec.ratings[q.id] === v + 1}"><b>${v + 1}</b>${esc(lab)}</button>`);
+        b.onclick = () => { rec.ratings[q.id] = v + 1; rec.t_rated = Date.now(); lk.querySelectorAll("button").forEach((x, j) => x.setAttribute("aria-pressed", j === v)); save(); };
+        lk.querySelector(".scale").appendChild(b);
+      });
+      card.appendChild(lk);
+    }
+    card.insertBefore(playerUI(sid, `audio/${sid}.${e.audio_ext}`, rec, e.switch_at, false, card), card.querySelector(".likert"));
+    list.appendChild(card);
+  });
+  const cm = page.querySelector("#cm"); cm.value = R.comment || ""; cm.oninput = () => { R.comment = cm.value; save(); };
+  page.querySelector("#prev").disabled = S.step === 0 || S.plan[S.step - 1].kind !== "set";
+  page.querySelector("#prev").onclick = () => { S.step--; save(); render(); };
+  page.querySelector("#next").onclick = () => {
+    const missing = st.order.map((sid, i) => [i + 1, R.stim[sid]]).filter(([, r]) => (r.cover || 0) < NEED_COVER || e.questions.some(q => !r.ratings[q.id]));
+    if (missing.length) { page.querySelector("#err").textContent = `음원 ${missing.map(m => m[0]).join(", ")}을(를) 끝까지 듣고 모든 문항에 답해 주세요.`; return; }
+    R.t_end = Date.now(); S.step++; save(); render();
+  };
+}
+
+function compact() {   // the per-bin coverage arrays stay in the browser; the summary fraction is enough
+  const sets = {};
+  for (const [k, R] of Object.entries(S.sets)) {
+    const stim = {};
+    for (const [sid, r] of Object.entries(R.stim)) { const { cov, ...rest } = r; stim[sid] = rest; }
+    sets[k] = { ...R, stim };
+  }
+  const { plan, ...rest } = S;
+  return { ...rest, sets, submitted: new Date().toISOString() };
+}
+async function submit() {   // M.submit_url: Google Apps Script web app (text/plain avoids the CORS preflight) or serve.py
+  if (M.submit_url === "none") return "fail";   // preview deploy without a collector
+  const url = M.submit_url || "api/submit", body = JSON.stringify(compact());
+  const remote = /^https?:\/\//.test(url);   // absolute URL = cross-origin collector (Apps Script)
+  try {
+    const r = await fetch(url, { method: "POST", headers: { "Content-Type": remote ? "text/plain;charset=utf-8" : "application/json" }, body });
+    if (!r.ok) throw new Error(r.status + " " + r.statusText);
+    const j = await r.json().catch(() => ({}));
+    if (j.ok === false) throw new Error(j.error || "rejected");
+    return "ok";
+  } catch (err) {
+    console.warn("submit failed", err);
+    if (!remote) return "fail";
+    try { await fetch(url, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body }); return "sent"; }
+    catch (e2) { return "fail"; }
+  }
+}
+function download() {
+  const blob = new Blob([JSON.stringify(S, null, 1)], { type: "application/json" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
+  a.download = `subjective_${S.pid}_${new Date().toISOString().slice(0, 16).replace(/[:T]/g, "")}.json`; a.click();
+}
+
+function renderEnd() {
+  const mins = Math.round((Date.now() - new Date(S.started).getTime()) / 60000);
+  app.innerHTML = "";
+  app.appendChild($(`<div><div class="card"><h2>평가를 마쳤습니다</h2>
+    <p>참여해 주셔서 감사합니다. 파일럿이므로 아래 질문에도 답해 주시면 실험 설계에 반영하겠습니다. (진행 시간 약 ${mins}분)</p>
+    <label class="f" for="f1">문항 설명 중 이해하기 어렵거나 헷갈린 부분이 있었나요?</label><textarea id="f1"></textarea>
+    <label class="f" for="f2">음원 사이의 차이를 구분하기 어려웠던 실험·문항이 있었나요?</label><textarea id="f2"></textarea>
+    <label class="f" for="f3">소요 시간과 피로도는 어땠나요?</label>
+    <select id="f3"><option value="">선택</option><option>적당함</option><option>조금 길다</option><option>너무 길다</option><option>짧다</option></select>
+    <label class="f" for="f4">재생·화면 등 기술적인 문제나 기타 의견</label><textarea id="f4"></textarea>
+    <p id="msg" class="muted"></p>
+    <div class="row"><button class="btn ghost" id="dl">결과 파일 저장</button><span class="spacer"></span><button class="btn" id="send">제출</button></div></div></div>`));
+  ["f1", "f2", "f3", "f4"].forEach(id => { const el = document.getElementById(id); el.value = S.feedback[id] || ""; el.oninput = el.onchange = () => { S.feedback[id] = el.value; save(); }; });
+  document.getElementById("dl").onclick = download;
+  document.getElementById("send").onclick = async () => {
+    S.finished = new Date().toISOString(); S.minutes = mins; save();
+    const btn = document.getElementById("send"); btn.disabled = true; btn.textContent = "보내는 중…";
+    const res = await submit();
+    btn.textContent = "제출"; btn.disabled = res !== "fail";
+    document.getElementById("msg").innerHTML = res === "ok" ? "제출되었습니다. 창을 닫으셔도 됩니다."
+      : res === "sent" ? "제출을 보냈습니다. 확인 응답을 받지 못했으니, 가능하면 ‘결과 파일 저장’으로 파일도 받아 실험 담당자에게 보내 주세요."
+      : "<span class='err'>서버로 보내지 못했습니다. ‘결과 파일 저장’으로 파일을 받아 실험 담당자에게 보내 주세요.</span>";
+    if (res === "fail") download();
+  };
+}
+
+fetch("stimuli.json").then(r => r.json()).then(m => { M = m; document.title = M.title; render(); })
+  .catch(err => { app.innerHTML = `<p class="err">stimuli.json을 불러오지 못했습니다: ${esc(err.message)}</p>`; });
+</script>
+</body>
+</html>
